@@ -12,7 +12,6 @@ from datetime import date
 BOOKS_FILE = "books.txt"
 
 
-# ------------------------------- models -----------------------------------
 class Book:
     """A book with title, author and publication year."""
 
@@ -87,7 +86,7 @@ class EBook(Book):
         return f"ebook|{self._title}|{self._author}|{self._year}|{self._size_mb:g}"
 
 
-# ------------------------------- manager ----------------------------------
+# manager 
 class BookManager:
     """Manages a list of books and stores them in a file."""
 
@@ -141,7 +140,6 @@ class BookManager:
         return before - len(self._books)
 
 
-# --------------------------------- UI -------------------------------------
 def ask_book():
     """Ask the user for book data until it is valid; return a Book/EBook."""
     while True:
