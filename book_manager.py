@@ -1,205 +1,187 @@
-"""
-Book management console application (OOP project).
+# Book manager - a simple console program
+# Classes: Book, EBook (child of Book), BookManager
+# Books are saved in the file books.txt
 
-Classes: Book, EBook (inherits Book), BookManager.
-Features: add a book, list all books, search by title, delete a book,
-data stored in a text file, input validation and a demo example.
-"""
-
-import os
-from datetime import date
-
-BOOKS_FILE = "books.txt"
+FILE_NAME = "books.txt"
 
 
 class Book:
-    """A book with title, author and publication year."""
-
     def __init__(self, title, author, year):
-        # setters below validate the values (encapsulation)
         self.title = title
         self.author = author
         self.year = year
 
-    @property
-    def title(self):
-        return self._title
-
-    @title.setter
-    def title(self, value):
-        value = str(value).strip()
-        if not value or "|" in value:
-            raise ValueError("Title must not be empty or contain '|'.")
-        self._title = value
-
-    @property
-    def author(self):
-        return self._author
-
-    @author.setter
-    def author(self, value):
-        value = str(value).strip()
-        if not value or "|" in value:
-            raise ValueError("Author must not be empty or contain '|'.")
-        self._author = value
-
-    @property
-    def year(self):
-        return self._year
-
-    @year.setter
-    def year(self, value):
-        try:
-            value = int(value)
-        except (TypeError, ValueError):
-            raise ValueError("Year must be an integer.")
-        if value < 1000 or value > date.today().year:
-            raise ValueError(f"Year must be between 1000 and {date.today().year}.")
-        self._year = value
-
     def describe(self):
-        """Return a readable description (overridden in subclasses)."""
-        return f"'{self._title}' by {self._author} ({self._year})"
+        return self.title + " by " + self.author + " (" + str(self.year) + ")"
 
     def to_line(self):
-        """Serialize for the text file."""
-        return f"book|{self._title}|{self._author}|{self._year}|"
+        # one line in the file: book|title|author|year
+        return "book|" + self.title + "|" + self.author + "|" + str(self.year)
 
 
 class EBook(Book):
-    """Electronic book: a Book with a file size in MB (inheritance)."""
-
-    def __init__(self, title, author, year, size_mb):
+    def __init__(self, title, author, year, size):
         super().__init__(title, author, year)
-        try:
-            size_mb = float(size_mb)
-        except (TypeError, ValueError):
-            raise ValueError("Size must be a number.")
-        if size_mb <= 0:
-            raise ValueError("Size must be positive.")
-        self._size_mb = size_mb
+        self.size = size
 
-    def describe(self):  # polymorphism: same method, different output
-        return f"{super().describe()} [E-book, {self._size_mb:g} MB]"
+    def describe(self):
+        return super().describe() + " [E-book, " + str(self.size) + " MB]"
 
     def to_line(self):
-        return f"ebook|{self._title}|{self._author}|{self._year}|{self._size_mb:g}"
+        # one line in the file: ebook|title|author|year|size
+        return ("ebook|" + self.title + "|" + self.author + "|"
+                + str(self.year) + "|" + str(self.size))
 
 
-# manager 
 class BookManager:
-    """Manages a list of books and stores them in a file."""
+    def __init__(self):
+        self.books = []
+        self.load()
 
-    def __init__(self, path=BOOKS_FILE):
-        self._path = path
-        self._books = []            # list of Book / EBook objects
-        self._load()
-
-    def _load(self):
-        """Read books from the file (if it exists)."""
-        if not os.path.exists(self._path):
+    def load(self):
+        # read the books from the file, if the file exists
+        try:
+            file = open(FILE_NAME, "r", encoding="utf-8")
+        except FileNotFoundError:
             return
-        with open(self._path, "r", encoding="utf-8") as file:
-            for line in file:
-                parts = line.strip().split("|")
-                if len(parts) != 5:
-                    continue
-                try:
-                    if parts[0] == "ebook":
-                        self._books.append(EBook(parts[1], parts[2], parts[3], parts[4]))
-                    else:
-                        self._books.append(Book(parts[1], parts[2], parts[3]))
-                except ValueError:
-                    continue        # skip broken lines
+        for line in file:
+            parts = line.strip().split("|")
+            try:
+                if parts[0] == "book" and len(parts) == 4:
+                    self.books.append(Book(parts[1], parts[2], int(parts[3])))
+                elif parts[0] == "ebook" and len(parts) == 5:
+                    self.books.append(EBook(parts[1], parts[2], int(parts[3]), float(parts[4])))
+            except ValueError:
+                pass  # skip a broken line
+        file.close()
 
-    def _save(self):
-        """Rewrite the whole file from the list."""
-        with open(self._path, "w", encoding="utf-8") as file:
-            for book in self._books:
-                file.write(book.to_line() + "\n")
+    def save(self):
+        # write all the books to the file
+        file = open(FILE_NAME, "w", encoding="utf-8")
+        for book in self.books:
+            file.write(book.to_line() + "\n")
+        file.close()
 
     def add_book(self, book):
-        """Add a book to the list and save."""
-        self._books.append(book)
-        self._save()
+        self.books.append(book)
+        self.save()
 
-    def list_books(self):
-        """Return a copy of the list of books."""
-        return list(self._books)
+    def search(self, text):
+        # return the books that contain the text in the title
+        found = []
+        for book in self.books:
+            if text.lower() in book.title.lower():
+                found.append(book)
+        return found
 
-    def search_by_title(self, text):
-        """Return books whose title contains the text (case-insensitive)."""
-        text = text.strip().lower()
-        return [b for b in self._books if text in b.title.lower()]
-
-    def delete_book(self, title):
-        """Delete books with exactly this title; return how many were removed."""
-        before = len(self._books)
-        self._books = [b for b in self._books if b.title.lower() != title.strip().lower()]
-        self._save()
-        return before - len(self._books)
+    def delete_book(self, book):
+        self.books.remove(book)
+        self.save()
 
 
-def ask_book():
-    """Ask the user for book data until it is valid; return a Book/EBook."""
+def ask_text(question):
+    # ask until the user types something (not empty, no | sign)
     while True:
+        text = input(question).strip()
+        if text == "" or "|" in text:
+            print("Please type a text without the | sign.")
+        else:
+            return text
+
+
+def ask_year():
+    while True:
+        text = input("Year: ").strip()
+        if text.isdigit() and 1000 <= int(text) <= 2100:
+            return int(text)
+        print("Year must be a number between 1000 and 2100.")
+
+
+def ask_size():
+    while True:
+        text = input("Size in MB: ").strip()
         try:
-            title = input("Title: ")
-            author = input("Author: ")
-            year = input("Publication year: ")
-            if input("Is it an e-book? (y/n): ").strip().lower() == "y":
-                return EBook(title, author, year, input("Size in MB: "))
-            return Book(title, author, year)
-        except ValueError as error:
-            print(f"Error: {error} Please try again.")
+            size = float(text)
+            if size > 0:
+                return size
+        except ValueError:
+            pass
+        print("Size must be a positive number.")
 
 
-def print_books(books):
-    if not books:
+def add_menu(manager):
+    title = ask_text("Title: ")
+    author = ask_text("Author: ")
+    year = ask_year()
+    answer = input("Is it an e-book? (y/n): ").strip().lower()
+    if answer == "y":
+        size = ask_size()
+        book = EBook(title, author, year, size)
+    else:
+        book = Book(title, author, year)
+    manager.add_book(book)
+    print("Book added.")
+
+
+def show_books(books):
+    if len(books) == 0:
         print("No books found.")
-    for number, book in enumerate(books, start=1):
-        print(f"{number}. {book.describe()}")
+        return
+    number = 1
+    for book in books:
+        print(str(number) + ". " + book.describe())
+        number = number + 1
 
 
-def demo():
-    """Demonstration example: add, list and search (uses a separate file)."""
-    print("\n--- DEMO ---")
-    manager = BookManager("demo_books.txt")
-    manager.add_book(Book("Clean Code", "Robert Martin", 2008))
-    manager.add_book(EBook("Python Basics", "John Smith", 2020, 4.5))
-    manager.add_book(Book("The Pragmatic Programmer", "Andrew Hunt", 1999))
-    print("All books:")
-    print_books(manager.list_books())
-    print("Search 'python':")
-    print_books(manager.search_by_title("python"))
-    os.remove("demo_books.txt")      # clean up the demo file
+def search_menu(manager):
+    text = input("Title to search: ").strip()
+    show_books(manager.search(text))
+
+
+def delete_menu(manager):
+    text = input("Part of the title to delete: ").strip()
+    found = manager.search(text)
+    if len(found) == 0:
+        print("No books found.")
+        return
+    show_books(found)
+    while True:
+        answer = input("Number to delete (0 = cancel): ").strip()
+        if answer == "0":
+            print("Cancelled.")
+            return
+        if answer.isdigit() and 1 <= int(answer) <= len(found):
+            book = found[int(answer) - 1]
+            manager.delete_book(book)
+            print("Book deleted.")
+            return
+        print("Wrong number, try again.")
 
 
 def main():
     manager = BookManager()
     while True:
-        print("\n===== BOOK MANAGER =====")
-        print("1. Add book\n2. Show all books\n3. Search by title")
-        print("4. Delete book\n5. Run demo\n0. Exit")
+        print()
+        print("===== BOOK MANAGER =====")
+        print("1. Add book")
+        print("2. Show all books")
+        print("3. Search by title")
+        print("4. Delete book")
+        print("0. Exit")
         choice = input("Choice: ").strip()
         if choice == "1":
-            manager.add_book(ask_book())
-            print("Book added.")
+            add_menu(manager)
         elif choice == "2":
-            print_books(manager.list_books())
+            show_books(manager.books)
         elif choice == "3":
-            print_books(manager.search_by_title(input("Title to search: ")))
+            search_menu(manager)
         elif choice == "4":
-            removed = manager.delete_book(input("Exact title to delete: "))
-            print(f"Deleted {removed} book(s).")
-        elif choice == "5":
-            demo()
+            delete_menu(manager)
         elif choice == "0":
             print("Goodbye!")
             break
         else:
-            print("Invalid choice.")
+            print("Wrong choice.")
 
 
-if __name__ == "__main__":
-    main()
+main()
