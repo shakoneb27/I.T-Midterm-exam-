@@ -1,9 +1,4 @@
-# Calculator - a simple console program
-# Operations: +, -, *, /
-# The history of calculations is saved in the file history.txt
-
 FILE_NAME = "history.txt"
-
 
 class Operation:
     # parent class for all operations
@@ -12,7 +7,6 @@ class Operation:
 
     def apply(self, a, b):
         return 0
-
 
 class Addition(Operation):
     def __init__(self):
