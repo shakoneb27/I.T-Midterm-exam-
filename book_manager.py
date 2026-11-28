@@ -14,8 +14,7 @@ class Book:
     def describe(self):
         return self.title + " by " + self.author + " (" + str(self.year) + ")"
 
-    def to_line(self):
-        # one line in the file: book|title|author|year
+    def to_line(self):      
         return "book|" + self.title + "|" + self.author + "|" + str(self.year)
 
 
@@ -39,7 +38,6 @@ class BookManager:
         self.load()
 
     def load(self):
-        # read the books from the file, if the file exists
         try:
             file = open(FILE_NAME, "r", encoding="utf-8")
         except FileNotFoundError:
@@ -52,11 +50,10 @@ class BookManager:
                 elif parts[0] == "ebook" and len(parts) == 5:
                     self.books.append(EBook(parts[1], parts[2], int(parts[3]), float(parts[4])))
             except ValueError:
-                pass  # skip a broken line
+                pass  
         file.close()
 
     def save(self):
-        # write all the books to the file
         file = open(FILE_NAME, "w", encoding="utf-8")
         for book in self.books:
             file.write(book.to_line() + "\n")
@@ -67,7 +64,6 @@ class BookManager:
         self.save()
 
     def search(self, text):
-        # return the books that contain the text in the title
         found = []
         for book in self.books:
             if text.lower() in book.title.lower():
@@ -80,7 +76,6 @@ class BookManager:
 
 
 def ask_text(question):
-    # ask until the user types something (not empty, no | sign)
     while True:
         text = input(question).strip()
         if text == "" or "|" in text:
