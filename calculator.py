@@ -11,7 +11,6 @@ class Operation:
         self.symbol = symbol
 
     def apply(self, a, b):
-        # every child class writes its own version of this method
         return 0
 
 
@@ -50,7 +49,6 @@ class Division(Operation):
 
 
 def show_number(number):
-    # 5.0 -> "5", 2.5 -> "2.5"
     if number == int(number):
         return str(int(number))
     return str(number)
@@ -78,13 +76,11 @@ class Calculator:
         return result
 
     def save_record(self, record):
-        # "a" = append: the file is created if it does not exist
         file = open(FILE_NAME, "a", encoding="utf-8")
         file.write(record + "\n")
         file.close()
 
     def read_history(self):
-        # return the list of lines from the file
         lines = []
         try:
             file = open(FILE_NAME, "r", encoding="utf-8")
@@ -108,8 +104,6 @@ class Calculator:
         return True
 
     def clear_history(self):
-        # without the os module the file can not be deleted,
-        # so we make it empty instead
         try:
             file = open(FILE_NAME, "r", encoding="utf-8")
             file.close()
@@ -128,7 +122,6 @@ def read_number(question):
         except ValueError:
             print("Invalid number, please try again.")
             continue
-        # reject nan and inf
         if number != number or number == float("inf") or number == float("-inf"):
             print("Number is not valid, please try again.")
             continue
