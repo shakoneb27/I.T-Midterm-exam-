@@ -1,7 +1,3 @@
-# Book manager - a simple console program
-# Classes: Book, EBook (child of Book), BookManager
-# Books are saved in the file books.txt
-
 FILE_NAME = "books.txt"
 
 
