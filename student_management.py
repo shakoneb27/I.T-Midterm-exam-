@@ -1,18 +1,8 @@
-"""
-Student management system (OOP project).
-
-Classes: Person (base), Student (inherits Person), StudentManager.
-Menu: add student, show all, find by roll number, update grade, delete, exit.
-Data is stored in a text file; all input is validated.
-"""
-
 import os
 
 STUDENTS_FILE = "students.txt"
 VALID_GRADES = ["A", "B", "C", "D", "E", "F"]
 
-
-# models
 class Person:
     """Base class with a validated name."""
 
@@ -67,20 +57,18 @@ class Student(Person):
             raise ValueError(f"Grade must be one of: {', '.join(VALID_GRADES)}.")
         self._grade = value
 
-    def describe(self):  # polymorphism: extends Person.describe()
+    def describe(self):  
         return f"{super().describe()} | Roll number: {self._roll_number} | Grade: {self._grade}"
 
     def to_line(self):
         return f"{self._name}|{self._roll_number}|{self._grade}"
-
-
-# manager 
+ 
 class StudentManager:
     """Keeps students in a list and in a text file."""
 
     def __init__(self, path=STUDENTS_FILE):
         self._path = path
-        self._students = []         # list of Student objects
+        self._students = []         
         self._load()
 
     def _load(self):
@@ -121,7 +109,7 @@ class StudentManager:
         student = self.find(roll_number)
         if student is None:
             raise ValueError("Student not found.")
-        student.grade = grade       # validated by the setter
+        student.grade = grade       
         self._save()
 
     def delete(self, roll_number):
