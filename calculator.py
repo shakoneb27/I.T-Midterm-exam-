@@ -1,5 +1,3 @@
-FILE_NAME = "history.txt"
-
 class Operation:
     # parent class for all operations
     def __init__(self, symbol):
