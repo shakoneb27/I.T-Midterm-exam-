@@ -3,6 +3,7 @@ import os
 STUDENTS_FILE = "students.txt"
 VALID_GRADES = ["A", "B", "C", "D", "E", "F"]
 
+
 class Person:
     """Base class with a validated name."""
 
@@ -57,18 +58,19 @@ class Student(Person):
             raise ValueError(f"Grade must be one of: {', '.join(VALID_GRADES)}.")
         self._grade = value
 
-    def describe(self):  
+    def describe(self):
         return f"{super().describe()} | Roll number: {self._roll_number} | Grade: {self._grade}"
 
     def to_line(self):
         return f"{self._name}|{self._roll_number}|{self._grade}"
- 
+
+
 class StudentManager:
     """Keeps students in a list and in a text file."""
 
     def __init__(self, path=STUDENTS_FILE):
         self._path = path
-        self._students = []         
+        self._students = []
         self._load()
 
     def _load(self):
@@ -102,14 +104,11 @@ class StudentManager:
         self._students.append(student)
         self._save()
 
-    def all(self):
-        return list(self._students)
-
     def update_grade(self, roll_number, grade):
         student = self.find(roll_number)
         if student is None:
             raise ValueError("Student not found.")
-        student.grade = grade       
+        student.grade = grade
         self._save()
 
     def delete(self, roll_number):
@@ -119,6 +118,7 @@ class StudentManager:
         self._students.remove(student)
         self._save()
         return True
+
 
 def read_roll_number(prompt):
     """Read a positive integer roll number."""
@@ -149,28 +149,19 @@ def main():
     manager = StudentManager()
     while True:
         print("\n===== STUDENT MANAGEMENT =====")
-        print("1. Add student\n2. Show all students\n3. Find student by roll number")
-        print("4. Update student grade\n5. Delete student\n0. Exit")
+        print("1. Add student\n2. Update student grade")
+        print("3. Delete student\n0. Exit")
         choice = input("Choice: ").strip()
         if choice == "1":
             add_student(manager)
         elif choice == "2":
-            students = manager.all()
-            if not students:
-                print("No students yet.")
-            for student in students:
-                print(student.describe())
-        elif choice == "3":
-            student = manager.find(read_roll_number("Roll number: "))
-            print(student.describe() if student else "Student not found.")
-        elif choice == "4":
             roll = read_roll_number("Roll number: ")
             try:
                 manager.update_grade(roll, input("New grade (A-F): "))
                 print("Grade updated.")
             except ValueError as error:
                 print(f"Error: {error}")
-        elif choice == "5":
+        elif choice == "3":
             print("Deleted." if manager.delete(read_roll_number("Roll number: ")) else "Student not found.")
         elif choice == "0":
             print("Goodbye!")
